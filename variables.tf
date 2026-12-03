@@ -87,6 +87,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.machine_learning_workspaces : (
+        can(regex("^[a-zA-Z0-9][\\w-]{2,32}$", v.name))
+      )
+    ])
+    error_message = "[from validate.WorkspaceName: must match ^[a-zA-Z0-9][\\w-]{2,32}$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.machine_learning_workspaces : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -111,10 +119,50 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.machine_learning_workspaces : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.machine_learning_workspaces : (
+        contains(["UserAssigned", "SystemAssigned", "SystemAssigned, UserAssigned"], v.identity.type)
+      )
+    ])
+    error_message = "must be one of: UserAssigned, SystemAssigned, SystemAssigned, UserAssigned"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.machine_learning_workspaces : (
         v.kind == null || (contains(["Default", "FeatureStore"], v.kind))
       )
     ])
     error_message = "must be one of: Default, FeatureStore"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.machine_learning_workspaces : (
+        v.managed_network == null || (v.managed_network.isolation_mode == null || (contains(["AllowInternetOutbound", "AllowOnlyApprovedOutbound", "Disabled"], v.managed_network.isolation_mode)))
+      )
+    ])
+    error_message = "must be one of: AllowInternetOutbound, AllowOnlyApprovedOutbound, Disabled"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.machine_learning_workspaces : (
+        v.sku_name == null || (contains(["Basic"], v.sku_name))
+      )
+    ])
+    error_message = "must be one of: Basic"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.machine_learning_workspaces : (
+        v.storage_account_access_type == null || (contains(["AccessKey", "Identity"], v.storage_account_access_type))
+      )
+    ])
+    error_message = "must be one of: AccessKey, Identity"
   }
   validation {
     condition = alltrue([
@@ -124,6 +172,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 30 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 24 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
