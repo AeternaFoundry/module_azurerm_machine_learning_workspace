@@ -101,7 +101,7 @@ EOT
         can(regex("^[a-zA-Z0-9][\\w-]{2,32}$", v.name))
       )
     ])
-    error_message = "[from validate.WorkspaceName: must match ^[a-zA-Z0-9][\\w-]{2,32}$]"
+    error_message = "must be between 3 and 33 characters, and may only include alphanumeric characters and '-'"
   }
   validation {
     condition = alltrue([
@@ -255,6 +255,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
